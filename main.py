@@ -1,8 +1,6 @@
 """Fit the supplied Iris models and save the assignment figures."""
 import argparse
-# *******************************************
 from functools import partial
-# *******************************************
 from pathlib import Path
 
 import matplotlib
@@ -17,9 +15,7 @@ from sklearn.preprocessing import StandardScaler
 
 from tasks import (
     plot_boundary_3d,
-    # *******************************************
     plot_boundary_probability_3d,
-    # *******************************************
     plot_probabilities,
     plot_probability_3d,
     plot_regions,
@@ -40,13 +36,10 @@ def main():
     scaler = StandardScaler().fit(X[train])
     xx, yy = np.meshgrid(np.linspace(0.6, 7.3, 160), np.linspace(-0.1, 2.8, 120))
     grid = np.column_stack((xx.ravel(), yy.ravel()))
-    # *******************************************
     train_features = scaler.transform(X[train])
     validation_features = scaler.transform(X[val])
     grid_features = scaler.transform(grid)
-    # *******************************************
 
-    # *******************************************
     models = (
         ("logistic", "Logistic regression", LogisticRegression(max_iter=500)),
         ("forest", "Random forest", RandomForestClassifier(n_estimators=100, random_state=42)),
@@ -67,44 +60,33 @@ def main():
              partial(plot_probabilities, xx=xx, yy=yy,
                      probabilities=p.reshape(*xx.shape, -1), class_names=class_names)),
         ])
-    # *******************************************
 
     mask = y > 0
     X3, y3 = iris.data[mask][:, [1, 2, 3]], y[mask]
     model3 = LogisticRegression(max_iter=1000).fit(X3, y3)
     jobs.extend([
-        # *******************************************
         ("boundary_3d", "Logistic regression: 3D decision plane", "3d",
          partial(plot_boundary_3d, model=model3, X=X3, y=y3)),
         ("probability_3d", "Logistic regression: 3D probability probes", "3d",
          partial(plot_probability_3d, model=model3, X=X3, y=y3)),
-        # *******************************************
-        # *******************************************
         # Task 4：扩展复用相同的二分类模型，并随基础图一起保存。
         ("boundary_probability_3d", "Crossing the decision plane", "3d",
          partial(plot_boundary_probability_3d, model=model3, X=X3, y=y3)),
-        # *******************************************
     ])
 
     todo = 0
     for name, title, kind, draw in jobs:
         if kind == "panels":
-            # *******************************************
             fig, ax = plt.subplots(1, 3, figsize=(12.5, 4), layout="constrained")
-            # *******************************************
         elif kind == "3d":
             fig = plt.figure(figsize=(8, 6))
             ax = fig.add_subplot(projection="3d")
-            # *******************************************
             fig.subplots_adjust(left=0.04, right=0.98, bottom=0.08, top=0.90)
-            # *******************************************
         else:
             fig, ax = plt.subplots(figsize=(7, 5), layout="constrained")
         try:
             draw(ax)
-            # *******************************************
             fig.suptitle(title)
-            # *******************************************
             fig.savefig(args.out / f"{name}.png", dpi=160)
             print("SAVED", name)
         except NotImplementedError as exc:

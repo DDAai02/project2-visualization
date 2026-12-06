@@ -1,6 +1,5 @@
 """Complete the four original visualization tasks. Keep plotting separate from fitting."""
 
-# *******************************************
 import numpy as np
 from matplotlib.colors import ListedColormap, Normalize
 from matplotlib.lines import Line2D
@@ -13,12 +12,10 @@ REGION_COLORS = ("#dbeafe", "#fde7d1", "#eadff5")
 MARKERS = ("o", "^", "s")
 PROBABILITY_LEVELS = np.linspace(0, 1, 21)
 PROBABILITY_SCALE = Normalize(vmin=0, vmax=1)
-# *******************************************
 
 
 # Task #1, slides 43–46 — 2D decision regions
 def plot_regions(ax, xx, yy, region, X, y):
-    # *******************************************
     # 网格底色表示模型预测，点的颜色与形状表示观测到的真实类别。
     ax.contourf(xx, yy, region, levels=np.arange(4) - 0.5,
                 cmap=ListedColormap(REGION_COLORS))
@@ -30,12 +27,10 @@ def plot_regions(ax, xx, yy, region, X, y):
     ax.set(xlabel="Petal length (cm)", ylabel="Petal width (cm)",
            xlim=(xx.min(), xx.max()), ylim=(yy.min(), yy.max()))
     ax.legend(title="Observed species", loc="upper left")
-    # *******************************************
 
 
 # Task #1, slides 47–49 — probability maps for each classifier
 def plot_probabilities(axes, xx, yy, probabilities, class_names):
-    # *******************************************
     # 最后一轴按模型类别顺序存放概率，每个子图取其中一层。
     for index, (ax, name) in enumerate(zip(axes, class_names)):
         image = ax.contourf(xx, yy, probabilities[..., index],
@@ -47,10 +42,8 @@ def plot_probabilities(axes, xx, yy, probabilities, class_names):
     # 共用一个色标，让三个类别和两种模型的颜色可以直接比较。
     axes[0].figure.colorbar(image, ax=axes, ticks=np.linspace(0, 1, 6),
                             label="Predicted probability", shrink=0.88)
-    # *******************************************
 
 
-# *******************************************
 def _feature_bounds(X):
     pad = 0.08 * np.ptp(X, axis=0)
     return X.min(axis=0) - pad, X.max(axis=0) + pad
@@ -113,31 +106,25 @@ def _label_3d_axes(ax, lower, upper, handles):
            ylim=(lower[1], upper[1]), zlim=(lower[2], upper[2]))
     ax.view_init(elev=24, azim=-52)
     ax.legend(handles=handles, loc="upper left", fontsize=8)
-# *******************************************
 
 
 # Task #2, slides 50–52 — binary decision plane
 def plot_boundary_3d(ax, model, X, y):
     # The supplied binary model is fitted in raw feature units.
-    # *******************************************
     lower, upper = _feature_bounds(X)
     plane = _draw_boundary(ax, model, lower, upper, alpha=0.34)
     observations = _draw_observations(ax, X, y)
     _label_3d_axes(ax, lower, upper, [*observations, plane])
-    # *******************************************
 
 
 # Task #3, slide 53 — probabilities in 3D
 def plot_probability_3d(ax, model, X, y):
-    # *******************************************
     lower, upper = _feature_bounds(X)
     _draw_probabilities(ax, model, lower, upper, alpha=0.47)
     observations = _draw_observations(ax, X, y)
     _label_3d_axes(ax, lower, upper, observations)
-    # *******************************************
 
 
-# *******************************************
 # Task #4, slides 54–57 — boundary and probabilities in the same view
 def plot_boundary_probability_3d(ax, model, X, y):
     lower, upper = _feature_bounds(X)
@@ -155,7 +142,6 @@ def plot_boundary_probability_3d(ax, model, X, y):
                     marker="D", markersize=5, markerfacecolor="#fdf4bd",
                     label="Example: vary petal width")
     _label_3d_axes(ax, lower, upper, [*observations, plane, line])
-# *******************************************
 
 
 # Task #4, slides 54–57 — optional hook for a saved-state extension
